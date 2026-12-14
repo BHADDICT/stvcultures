@@ -247,7 +247,7 @@ $("wlForm").addEventListener("submit", async e => {
       const base = (SITE_URL || location.href.replace(/[^\/]*$/, "")).replace(/\/?$/, "/");
       fetch("https://api.emailjs.com/api/v1.0/email/send", { method:"POST", headers:{ "Content-Type":"application/json" },
         body: JSON.stringify({ service_id:EMAILJS_SERVICE_ID, template_id:EMAILJS_THANKS_TPL, user_id:EMAILJS_PUBLIC_KEY,
-          template_params:{ to_email:v, poster_url:base+"imgg/early-access-poster.jpg", site_url:base, password:PASSWORD.toUpperCase(), drop_date:"Wednesday 16 Dec 2026 · 00:00 (Cambodia time)", ig:"https://www.instagram.com/steavcult.wrld/" } }) }).catch(()=>{});
+          template_params:{ to_email:v, email:v, user_email:v, to:v, reply_to:v, poster_url:base+"imgg/early-access-poster.jpg", site_url:base, password:PASSWORD.toUpperCase(), drop_date:"Wednesday 16 Dec 2026 · 00:00 (Cambodia time)", ig:"https://www.instagram.com/steavcult.wrld/" } }) }).catch(()=>{});
     }
     if (WAITLIST_SHEET_URL){
       fetch(WAITLIST_SHEET_URL, { method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain;charset=utf-8" },
