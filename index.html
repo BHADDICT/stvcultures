@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>STEAVCULT® — ONLYSTEAV POLO-001</title>
+<meta name="description" content="ONLYSTEAV POLO-001 by STEAVCULT®. Drops Wednesday." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --yellow:#f5e600;
+  --yellow-soft:rgba(245,230,0,.14);
+  --font:"Pixelify Sans","Silkscreen",monospace;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --line:rgba(255,255,255,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#111;color:#eee;font-family:var(--font);overflow:hidden}
+button,input{font-family:inherit}
+
+/* ================= VIDEO BACKGROUND ================= */
+.bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:#111 url("./video/hero-poster.jpg") center/cover}
+.bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shade{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(0,0,0,.45) 0%,transparent 18%,transparent 60%,rgba(0,0,0,.75) 100%);
+}
+.shade::after{content:"";position:absolute;inset:-50%;background-image:var(--grain);background-size:180px;opacity:.14;mix-blend-mode:screen;animation:grain .6s steps(4) infinite}
+@keyframes grain{25%{transform:translate(-4%,3%)}50%{transform:translate(3%,-5%)}75%{transform:translate(-2%,4%)}}
+
+/* ================= NAV ================= */
+.nav{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;
+  padding:calc(14px + env(safe-area-inset-top)) 18px 14px}
+.brand{display:flex;align-items:center;gap:7px;font-weight:700;font-size:15px;color:var(--yellow);text-decoration:none;white-space:nowrap}
+.brand img{height:24px;width:auto;display:block;filter:drop-shadow(0 2px 8px rgba(0,0,0,.5))}
+.brand .r{display:inline-grid;place-items:center;font-size:7px;width:11px;height:10px;border:1.5px solid var(--yellow);border-radius:3px;margin-left:1px;transform:translateY(-6px)}
+.sound{display:flex;align-items:center;gap:6px;padding:5px 9px;font-size:9px;letter-spacing:1.5px;color:#fff;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:999px;backdrop-filter:blur(8px);cursor:pointer}
+
+/* ================= CONTENT ================= */
+.wrap{position:relative;z-index:3;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
+  padding:0 16px calc(26px + env(safe-area-inset-bottom));text-align:center}
+.title{font-size:13px;font-weight:600;letter-spacing:3px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.title em{font-style:normal;color:var(--yellow)}
+
+/* 7-segment countdown (small) */
+.clock{margin-top:10px;display:flex;justify-content:center;align-items:flex-start;gap:5px}
+.clock-unit{display:flex;flex-direction:column;align-items:center;gap:4px}
+.clock-digits{display:flex;gap:2px}
+.seg-digit{width:15px;height:auto;overflow:visible}
+.seg-digit polygon{fill:rgba(245,230,0,.12)}
+.seg-digit polygon.on{fill:var(--yellow);filter:drop-shadow(0 0 3px rgba(245,230,0,.6))}
+.clock-sep{display:flex;flex-direction:column;justify-content:center;gap:6px;height:28px}
+.clock-sep i{width:3px;aspect-ratio:1;background:var(--yellow)}
+.clock-label{font-size:8px;letter-spacing:1.5px;color:#aaa}
+
+/* buttons (small, one row) */
+.actions{margin-top:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.btn{padding:8px 12px;font-size:10px;font-weight:600;letter-spacing:1.5px;color:#fff;background:rgba(0,0,0,.35);
+  border:1px solid var(--line);border-radius:999px;text-decoration:none;cursor:pointer;backdrop-filter:blur(8px);transition:border-color .2s,transform .12s}
+.btn:hover{border-color:var(--yellow)}
+.btn:active{transform:scale(.96)}
+.btn.primary{color:#111;background:var(--yellow);border-color:var(--yellow)}
+
+/* ================= MODALS ================= */
+.overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);transition:opacity .3s}
+.overlay.hidden{opacity:0;pointer-events:none}
+.modal{position:relative;width:min(340px,100%);padding:22px 18px 16px;text-align:center;
+  background:rgba(22,22,22,.94) var(--grain);border:1.5px solid rgba(245,230,0,.55);border-radius:14px;
+  box-shadow:0 0 40px rgba(245,230,0,.12),0 30px 60px rgba(0,0,0,.6);transition:transform .35s cubic-bezier(.2,1.3,.4,1)}
+.overlay.hidden .modal{transform:translateY(20px) scale(.96)}
+.modal.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.close{position:absolute;top:12px;right:12px;width:28px;height:28px;display:grid;place-items:center;color:#fff;background:#2a2a2a;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.modal h2{font-size:16px;color:#fff;letter-spacing:1px}
+.modal p{margin-top:6px;font-size:11px;letter-spacing:1px;color:#999;line-height:1.5}
+.field{margin-top:18px;display:flex;gap:8px}
+.field input{flex:1;min-width:0;padding:10px;font-size:16px;color:#fff;background:#111;border:1.5px solid var(--yellow);border-radius:8px;outline:none;letter-spacing:1px}
+.field input.code{text-transform:uppercase;letter-spacing:6px;text-align:center}
+.field button{padding:0 14px;font-size:11px;font-weight:700;letter-spacing:1.5px;color:#111;background:var(--yellow);border:0;border-radius:8px;cursor:pointer}
+.msg{min-height:16px;margin-top:12px;font-size:11px;letter-spacing:1.5px}
+.msg.err{color:#ff5a52}
+.msg.ok{color:var(--yellow)}
+</style>
+</head>
+<body>
+
+<!-- VIDEO BACKGROUND -->
+<div class="bg">
+  <video class="main" id="bgVideo" src="./video/hero.mp4" poster="./video/hero-poster.jpg" autoplay muted loop playsinline></video>
+</div>
+<div class="shade"></div>
+
+<!-- NAV -->
+<nav class="nav">
+  <a href="index.html" class="brand" aria-label="Steavcult"><img src="./imgg/logo-og-white.png" alt="steavcult"></a>
+  <button class="sound" id="pauseBtn" aria-label="Pause video">❚❚ PAUSE</button>
+</nav>
+
+<!-- CONTENT -->
+<main class="wrap">
+  <h1 class="title">ONLYSTEAV <em>POLO-001</em></h1>
+  <div class="clock" id="clock"></div>
+  <div class="actions">
+    <button class="btn primary" id="enterBtn">ENTER PASSWORD</button>
+    <a class="btn" href="lookbook.html">LOOKBOOK</a>
+    <button class="btn" id="waitBtn">JOIN WAITLIST</button>
+  </div>
+</main>
+
+<!-- PASSWORD -->
+<div class="overlay hidden" id="pwOverlay">
+  <form class="modal" id="pwForm" autocomplete="off">
+    <button type="button" class="close" data-close aria-label="Close">✕</button>
+    <h2>EARLY ACCESS</h2>
+    <p>Got the code? Enter it to see the drop before everyone else.</p>
+    <div class="field">
+      <input class="code" id="pwInput" type="password" placeholder="•••" aria-label="Password" />
+      <button type="submit">ENTER</button>
+    </div>
+    <p class="msg" id="pwMsg"></p>
+  </form>
+</div>
+
+<!-- WAITLIST -->
+<div class="overlay hidden" id="wlOverlay">
+  <form class="modal" id="wlForm">
+    <button type="button" class="close" data-close aria-label="Close">✕</button>
+    <h2>JOIN THE WAITLIST</h2>
+    <p>Get pinged the second POLO-001 drops. Limited stock, S to XL.</p>
+    <div class="field">
+      <input id="wlInput" type="text" placeholder="Email or Telegram / phone" aria-label="Email or phone" required />
+      <button type="submit">JOIN</button>
+    </div>
+    <p class="msg" id="wlMsg"></p>
+  </form>
+</div>
+
+<script>
+/* ========= SETTINGS — edit these ========= */
+const DROP_DATE   = "2026-12-16T00:00:00+07:00";  // Wednesday 16 Dec 2026, 00:00 Cambodia time
+const PASSWORD    = "stv";                         // early-access code (not case sensitive)
+const PRODUCT_URL = "product.html";                // where the password / live drop leads
+/* EmailJS waitlist — same account as checkout. Make a 2nd template (see emailjs-waitlist-setup.txt) and paste its ID below. */
+const EMAILJS_PUBLIC_KEY   = "gpdCGcS_YFBkq0RFH";
+const EMAILJS_SERVICE_ID   = "service_65b4lth";
+const WAITLIST_SHEET_URL   = "https://script.google.com/macros/s/AKfycbyT7pWn1bT6-bvcwwplk4nKIILa5hcPiyly1TwXtHw/exec";                   // Google Apps Script web-app URL (see google-sheet-setup.txt) — saves every sign-up as a row
+const EMAILJS_THANKS_TPL   = "";                   // 2nd template = the "thank you + poster" auto-reply to the customer (see emailjs-thankyou-setup.txt)
+const SITE_URL             = "";                   // your LIVE site, e.g. "https://steavcult.com/"  (needed so the poster image shows in the email)
+const EMAILJS_WAITLIST_TPL = "";                   // e.g. "template_xxxxxxx"  (leave blank = sign-ups only saved in this browser)
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+
+/* ---------- video ---------- */
+const vids = document.querySelectorAll(".bg video");
+let paused = false;
+$("pauseBtn").addEventListener("click", () => {
+  paused = !paused;
+  vids.forEach(v => paused ? v.pause() : v.play().catch(() => {}));
+  $("pauseBtn").textContent = paused ? "▶ PLAY" : "❚❚ PAUSE";
+});
+vids.forEach(v => v.play().catch(() => {}));        // some phones need a nudge
+
+/* ---------- 7-segment countdown ---------- */
+const SEGS = {0:"1111110",1:"0110000",2:"1101101",3:"1111001",4:"0110011",5:"1011011",6:"1011111",7:"1110000",8:"1111111",9:"1111011"};
+const POLYS = ["6,2 34,2 28,8 12,8","35,4 35,34 30,31 30,9","35,40 35,70 30,65 30,43","6,72 34,72 28,66 12,66","5,40 5,70 10,65 10,43","5,4 5,34 10,31 10,9","7,37 12,33 28,33 33,37 28,41 12,41"];
+function makeDigit(){
+  const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 40 74"); svg.classList.add("seg-digit"); svg.style.transform = "skewX(-6deg)";
+  POLYS.forEach(p => { const pl = document.createElementNS(ns, "polygon"); pl.setAttribute("points", p); svg.appendChild(pl); });
+  return svg;
+}
+const setDigit = (svg, n) => [...svg.children].forEach((pl, i) => pl.classList.toggle("on", SEGS[n][i] === "1"));
+const units = [];
+["D","H","M","S"].forEach((label, i) => {
+  if (i) { const s = document.createElement("div"); s.className = "clock-sep"; s.innerHTML = "<i></i><i></i>"; $("clock").appendChild(s); }
+  const u = document.createElement("div"); u.className = "clock-unit";
+  const d = document.createElement("div"); d.className = "clock-digits";
+  const a = makeDigit(), b = makeDigit(); d.append(a, b);
+  const l = document.createElement("span"); l.className = "clock-label"; l.textContent = label;
+  u.append(d, l); $("clock").appendChild(u); units.push([a, b]);
+});
+const target = new Date(DROP_DATE).getTime();
+let live = false;
+function tick(){
+  const diff = Math.max(0, target - Date.now());
+  [Math.min(99, Math.floor(diff/864e5)), Math.floor(diff%864e5/36e5), Math.floor(diff%36e5/6e4), Math.floor(diff%6e4/1e3)]
+    .forEach((v, i) => { const s = pad(v); setDigit(units[i][0], +s[0]); setDigit(units[i][1], +s[1]); });
+  if (diff <= 0 && !live){
+    live = true; clearInterval(timer);
+    $("enterBtn").textContent = "SHOP NOW →";
+  }
+}
+const timer = setInterval(tick, 1000); tick();
+
+/* ---------- modals ---------- */
+const open  = o => { o.classList.remove("hidden"); setTimeout(() => o.querySelector("input").focus(), 200); };
+const close = o => o.classList.add("hidden");
+document.querySelectorAll(".overlay").forEach(o => {
+  o.addEventListener("click", e => { if (e.target === o || e.target.closest("[data-close]")) close(o); });
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".overlay").forEach(close); });
+
+function goShop(){
+  try { sessionStorage.setItem("steav_access", "1"); } catch(e) {}
+  location.href = PRODUCT_URL;
+}
+$("enterBtn").addEventListener("click", () => live ? goShop() : open($("pwOverlay")));
+$("waitBtn").addEventListener("click", () => open($("wlOverlay")));
+
+/* password */
+$("pwForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = $("pwInput").value.trim(), m = $("pwMsg");
+  if (v.toLowerCase() === PASSWORD.toLowerCase()){
+    m.className = "msg ok"; m.textContent = "ACCESS GRANTED — WELCOME TO THE CULT";
+    setTimeout(goShop, 800);
+  } else {
+    m.className = "msg err"; m.textContent = v ? "WRONG CODE — TRY AGAIN" : "ENTER THE CODE";
+    const f = $("pwForm"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake");
+    $("pwInput").select();
+  }
+});
+
+/* waitlist */
+$("wlForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const v = $("wlInput").value.trim(), m = $("wlMsg");
+  if (v.length < 5){ m.className = "msg err"; m.textContent = "ENTER AN EMAIL OR NUMBER"; return; }
+  m.className = "msg"; m.textContent = "SENDING…";
+  try {
+    const list = JSON.parse(localStorage.getItem("steav_waitlist") || "[]");
+    if (list.some(x => x.contact.toLowerCase() === v.toLowerCase())){ m.className = "msg ok"; m.textContent = "YOU'RE ALREADY ON THE LIST"; return; }
+    if (EMAILJS_WAITLIST_TPL){
+      const isMail = /^\S+@\S+\.\S+$/.test(v);
+      const r = await fetch("https://api.emailjs.com/api/v1.0/email/send", { method:"POST", headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify({ service_id:EMAILJS_SERVICE_ID, template_id:EMAILJS_WAITLIST_TPL, user_id:EMAILJS_PUBLIC_KEY,
+          template_params:{ contact:v, contact_type:isMail?"Email":"Phone / Telegram", reply_to:isMail?v:"", drop:"ONLYSTEAV POLO-001",
+            joined_at:new Date().toLocaleString("en-GB",{timeZone:"Asia/Phnom_Penh"}), position:list.length+1 } }) });
+      if (!r.ok) throw new Error();
+    }
+    if (EMAILJS_THANKS_TPL && /^\S+@\S+\.\S+$/.test(v)){
+      const base = (SITE_URL || location.href.replace(/[^\/]*$/, "")).replace(/\/?$/, "/");
+      fetch("https://api.emailjs.com/api/v1.0/email/send", { method:"POST", headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify({ service_id:EMAILJS_SERVICE_ID, template_id:EMAILJS_THANKS_TPL, user_id:EMAILJS_PUBLIC_KEY,
+          template_params:{ to_email:v, poster_url:base+"imgg/early-access-poster.jpg", site_url:base, password:PASSWORD.toUpperCase(), drop_date:"Wednesday 16 Dec 2026 · 00:00 (Cambodia time)", ig:"https://www.instagram.com/steavcult.wrld/" } }) }).catch(()=>{});
+    }
+    if (WAITLIST_SHEET_URL){
+      fetch(WAITLIST_SHEET_URL, { method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain;charset=utf-8" },
+        body: JSON.stringify({ contact:v, type:/^\S+@\S+\.\S+$/.test(v)?"Email":"Phone / Telegram", drop:"ONLYSTEAV POLO-001", source:location.hostname||"local" }) }).catch(()=>{});
+    }
+    list.push({ contact:v, at:new Date().toISOString() });
+    localStorage.setItem("steav_waitlist", JSON.stringify(list));
+    m.className = "msg ok"; m.textContent = "YOU'RE ON THE LIST — SEE YOU WEDNESDAY";
+    $("wlInput").value = "";
+  } catch(err){
+    m.className = "msg err"; m.textContent = "COULDN'T SEND — TRY AGAIN OR DM US";
+  }
+});
+</script>
+</body>
+</html>
