@@ -270,7 +270,7 @@ document.querySelectorAll(".cardsw .chip").forEach(b=>b.addEventListener("click"
   };
 })();
 
-/* ---------- 3D ring ---------- */
+
 const ringEl=$("ring"), rs=$("rs"); let items=[], cards=[], N=0, STEP=0, CW=200, R=400, angle=0, vel=0, drag=false, lastX=0, lastT=0, idle=0, snapTo=null, curF="all", frontIdx=-1;
 function build(f){
   curF=f; items=LOOKS.filter(l=>f==="all"||l.c===f); N=items.length; STEP=360/N;
@@ -337,7 +337,7 @@ phs.forEach((p,i)=>{
 });
 function filterWall(f){let n=0; phs.forEach(p=>{const s=f==="all"||p.dataset.c===f; p.hidden=!s; if(s){n++;p.classList.add("in")}}); $("count").textContent=n+" LOOKS"}
 
-/* ---------- lightbox ---------- */
+
 let lbList=[], lbI=0;
 function openLB(list,i){lbList=list; lbI=i; showLB(); $("lb").classList.add("open"); document.body.style.overflow="hidden"}
 function showLB(){const l=lbList[lbI]; $("lbImg").src=src(l.n); $("lbImg").alt=l.t; const p=$("lbPic"); p.style.animation="none"; void p.offsetWidth; p.style.animation=""; p.style.transform="";
