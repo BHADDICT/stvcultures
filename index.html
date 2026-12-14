@@ -146,9 +146,9 @@ const PRODUCT_URL = "product.html";                // where the password / live 
 /* EmailJS waitlist — same account as checkout. Make a 2nd template (see emailjs-waitlist-setup.txt) and paste its ID below. */
 const EMAILJS_PUBLIC_KEY   = "gpdCGcS_YFBkq0RFH";
 const EMAILJS_SERVICE_ID   = "service_65b4lth";
-const WAITLIST_SHEET_URL   = "https://script.google.com/macros/s/AKfycbyT7pWn1bT6-bvcwwplk4nKIILa5hcPiyly1TwXtHw/exec";                   // Google Apps Script web-app URL (see google-sheet-setup.txt) — saves every sign-up as a row
-const EMAILJS_THANKS_TPL   = "";                   // 2nd template = the "thank you + poster" auto-reply to the customer (see emailjs-thankyou-setup.txt)
-const SITE_URL             = "";                   // your LIVE site, e.g. "https://steavcult.com/"  (needed so the poster image shows in the email)
+const WAITLIST_SHEET_URL   = "https://script.google.com/macros/s/AKfycbxFscobL7azCOjH9PRGjkv3IT0xHoh49BaRZOlh4kVGrhzpMghPZugdBF5XXosdRDtL/exec";                   // Google Apps Script web-app URL (see google-sheet-setup.txt) — saves every sign-up as a row
+const EMAILJS_THANKS_TPL   = "template_k8n3dup";                   // 2nd template = the "thank you + poster" auto-reply to the customer (see emailjs-thankyou-setup.txt)
+const SITE_URL             = "https://bhaddict.github.io/stvcultures/";                   // your LIVE site, e.g. "https://steavcult.com/"  (needed so the poster image shows in the email)
 const EMAILJS_WAITLIST_TPL = "";                   // e.g. "template_xxxxxxx"  (leave blank = sign-ups only saved in this browser)
 
 const $ = id => document.getElementById(id);
@@ -233,7 +233,8 @@ $("wlForm").addEventListener("submit", async e => {
   m.className = "msg"; m.textContent = "SENDING…";
   try {
     const list = JSON.parse(localStorage.getItem("steav_waitlist") || "[]");
-    if (list.some(x => x.contact.toLowerCase() === v.toLowerCase())){ m.className = "msg ok"; m.textContent = "YOU'RE ALREADY ON THE LIST"; return; }
+    const last = list.filter(x => x.contact.toLowerCase() === v.toLowerCase()).pop();
+    if (last && Date.now() - new Date(last.at).getTime() < 60000){ m.className = "msg ok"; m.textContent = "YOU'RE ON THE LIST — CHECK YOUR EMAIL"; return; }
     if (EMAILJS_WAITLIST_TPL){
       const isMail = /^\S+@\S+\.\S+$/.test(v);
       const r = await fetch("https://api.emailjs.com/api/v1.0/email/send", { method:"POST", headers:{ "Content-Type":"application/json" },
