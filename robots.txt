@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /checkout.html
+Disallow: /receipt.html
+Disallow: /print.html
+
+Sitemap: https://steavcult.com/sitemap.xml
