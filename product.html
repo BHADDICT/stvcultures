@@ -342,6 +342,19 @@ body.menu-open .drawer-bg{opacity:1;pointer-events:auto}
 .footer button{font:inherit;color:#8a8a8a;background:none;border:none;padding:0;cursor:pointer;transition:color .2s}
 .footer button:hover{color:var(--yellow)}
 
+
+/* size error popup */
+.se-ov{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);transition:opacity .25s}
+.se-ov.hidden{opacity:0;pointer-events:none}
+.se-box{width:min(330px,100%);padding:22px 18px 18px;text-align:center;font-family:var(--font);background:#1a1a1a;border:2px solid #ff3b30;border-radius:14px;box-shadow:0 0 0 4px rgba(255,59,48,.15),0 0 40px rgba(255,59,48,.35),0 30px 60px rgba(0,0,0,.7);transition:transform .3s cubic-bezier(.2,1.5,.4,1)}
+.se-ov.hidden .se-box{transform:scale(.85)}
+.se-ov:not(.hidden) .se-box{animation:seShake .45s .15s}
+@keyframes seShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.se-tag{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;font-size:11px;letter-spacing:2px;color:#fff;background:#ff3b30;border-radius:999px}
+.se-tag b{display:grid;place-items:center;width:15px;height:15px;font-size:11px;color:#ff3b30;background:#fff;border-radius:50%}
+.se-big{margin-top:14px;font-size:clamp(28px,9vw,36px);line-height:1;letter-spacing:1px;color:#ff3b30;text-shadow:0 0 18px rgba(255,59,48,.5)}
+.se-msg{margin-top:10px;font-size:12px;letter-spacing:1.5px;line-height:1.5;color:#aaa}
+.se-ok{margin-top:18px;width:100%;padding:12px;font-family:var(--font);font-size:13px;font-weight:700;letter-spacing:2px;color:#fff;background:#ff3b30;border:0;border-radius:8px;cursor:pointer}
 /* ================= PRIVACY MODAL ================= */
 .doc{
   position:relative;width:min(640px,100%);max-height:calc(100vh - 110px);overflow-y:auto;
@@ -721,6 +734,15 @@ body.loaded .price-sticker{animation-play-state:running}
     <button data-privacy>Policy</button>
   </footer>
 </main>
+
+<div class="se-ov hidden" id="seOv" role="alertdialog" aria-modal="true" aria-labelledby="seBig">
+  <div class="se-box">
+    <span class="se-tag"><b>!</b>ERROR · SIZE NOT FOUND</span>
+    <div class="se-big" id="seBig">GO TO GYM BRO</div>
+    <p class="se-msg" id="seMsg"></p>
+    <button class="se-ok" id="seOk" type="button">OK</button>
+  </div>
+</div>
 
 <!-- PRIVACY POLICY -->
 <div class="overlay hidden" id="privacyOverlay">
@@ -1308,6 +1330,13 @@ $("pwForm").addEventListener("submit", (e) => {
   $("fH").addEventListener("input",()=>{const v=+$("fH").value; if(v>=120&&v<=220) setMan(v);});
   $("fW").addEventListener("input",()=>{setBuild();$("fRes").classList.remove("show");$("fErr").textContent="";run++;$("fLoad").classList.remove("show");$("fStage").classList.remove("scanning");$("fGo").disabled=false;$("fGo").textContent="SUGGEST MY SIZE";});
 
+
+/* size error popup */
+const seOv=document.getElementById("seOv");
+function sizeError(big,msg){document.getElementById("seBig").textContent=big;document.getElementById("seMsg").textContent=msg;seOv.classList.remove("hidden");document.getElementById("seOk").focus();}
+document.getElementById("seOk").addEventListener("click",()=>seOv.classList.add("hidden"));
+seOv.addEventListener("click",e=>{if(e.target===seOv)seOv.classList.add("hidden")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")seOv.classList.add("hidden")});
   let pick=null, run=0;
   $("fForm").addEventListener("submit",e=>{
     e.preventDefault();
@@ -1316,8 +1345,8 @@ $("pwForm").addEventListener("submit", (e) => {
     $("fRes").classList.remove("show"); $("fLoad").classList.remove("show"); $("fLoadBar").style.width="0";
     $("fStage").classList.remove("scanning"); $("fGo").disabled=false; $("fGo").textContent="SUGGEST MY SIZE"; pick=null;
     if(!(h>=120&&h<=220)){err.textContent="ENTER A HEIGHT BETWEEN 120 AND 220 CM";return}
-    if(w>90){err.textContent="GO TO GYM";return}
-    if(w>0&&w<40){err.textContent="EAT MORE";return}
+    if(w>90){err.textContent="";sizeError("GO TO GYM BRO","No size for over 90 kg. Come back after the gym.");return}
+    if(w>0&&w<40){err.textContent="";sizeError("EAT MORE BRO","No size for under 40 kg. Eat up and come back.");return}
     if(!(w>=40&&w<=90)){err.textContent="ENTER YOUR WEIGHT IN KG";return}
     err.textContent=""; setMan(h); setBuild();
     const st=$("fStage"), go=$("fGo"); st.classList.add("scanning"); go.disabled=true; go.textContent="MEASURING…";
