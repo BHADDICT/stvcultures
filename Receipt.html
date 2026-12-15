@@ -92,9 +92,10 @@ if (!d || !d.items){
     <hr class="hr">
     ${items}
     <hr class="hr">
+    ${d.delivery != null ? `<div class="row small"><span>SUBTOTAL</span><span>${money(d.total - d.delivery)}</span></div>
+    <div class="row small"><span>DELIVERY</span><span>${money(d.delivery)}</span></div>` : ""}
     <div class="row tot"><span>TOTAL</span><span>${money(d.total)}</span></div>
     <div class="row small"><span>PAYMENT</span><span>ABA QR</span></div>
-    <div class="row small"><span>SHIPPING</span><span>CONFIRMED IN DM</span></div>
     <div class="c"><span class="stamp">PAID</span></div>
     <hr class="hr">
     <div class="c small">THANK YOU FOR COPPING<br>@steavcult</div>`;
