@@ -115,7 +115,7 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
     <section class="sec">
       <h2><b>1</b>YOUR ORDER</h2>
       <div id="items"></div>
-      <div class="ship"><span>SHIPPING</span><span id="shipTxt">CONFIRMED IN DM</span></div>
+      <div class="ship"><span>DELIVERY</span><span id="shipTxt">$2</span></div>
       <div class="tot"><span>TOTAL</span><b id="total">$0</b></div>
     </section>
 
@@ -216,6 +216,7 @@ const SITE_URL            = "";   // your live site, e.g. "https://steavcult.com
 const QR_IMAGE       = "./imgg/aba-qr.png";                     // your ABA QR code
 const PRODUCT_NAME   = "ONLYSTEAV POLO-001";
 const UNIT_PRICE     = 35;
+const DELIVERY_FEE   = 2;                                       // flat fee per order
 const SHOTS = { black:"./imgg/blackfront.png", white:"./imgg/whitefront.png" };
 /* ============================ */
 
@@ -228,7 +229,9 @@ const SHOTS = { black:"./imgg/blackfront.png", white:"./imgg/whitefront.png" };
 const $ = id => document.getElementById(id);
 const money = n => "$" + (Math.round(n * 100) / 100);
 let items = []; try { items = JSON.parse(localStorage.getItem("steav_cart") || "[]"); } catch(e) {}
-const total = () => items.reduce((t, i) => t + i.qty * UNIT_PRICE, 0);
+const subtotal = () => items.reduce((t, i) => t + i.qty * UNIT_PRICE, 0);
+const delivery = () => items.length ? DELIVERY_FEE : 0;   // no fee on an empty cart
+const total = () => subtotal() + delivery();
 
 /* ---------- order summary ---------- */
 function drawItems(){
@@ -243,7 +246,7 @@ function drawItems(){
         <div class="i"><div class="n">${PRODUCT_NAME}</div><div class="m">${i.color.toUpperCase()} · SIZE ${i.size} · QTY ${i.qty}</div></div>
         <div class="p">${money(i.qty * UNIT_PRICE)}</div></div>`).join("");
   }
-  $("total").textContent = money(total()); $("payAmt").textContent = money(total());
+  $("shipTxt").textContent = money(delivery()); $("total").textContent = money(total()); $("payAmt").textContent = money(total());
 }
 drawItems();
 
@@ -319,8 +322,9 @@ async function drawReceipt(d){
   rule();
   items.forEach(it => { txt(it[0], P, `bold 13px ${F}`); y += 18; row(it[1], it[2], `13px ${F}`); y += 4; });
   rule();
-  row("TOTAL", money(d.total), `bold 19px ${F}`);
-  row("PAYMENT", "ABA QR", `12px ${F}`); row("SHIPPING", "CONFIRMED IN DM", `12px ${F}`);
+  row("SUBTOTAL", money(d.total - d.delivery), `12px ${F}`); row("DELIVERY", money(d.delivery), `12px ${F}`);
+  y += 6; row("TOTAL", money(d.total), `bold 19px ${F}`);
+  row("PAYMENT", "ABA QR", `12px ${F}`);
   y += 6; x.lineWidth = 2.5; x.strokeStyle = "#000"; x.strokeRect(W / 2 - 46, y, 92, 30); y += 21; txt("PAID", W / 2, `bold 16px ${F}`, "center"); y += 23;
   rule();
   txt("THANK YOU FOR COPPING", W / 2, `12px ${F}`, "center"); y += 18; txt("@steavcult", W / 2, `12px ${F}`, "center"); y += 22;
@@ -341,7 +345,7 @@ function mapInfo(){
 
 function orderText(ref){
   const lines = items.map(i => `• ${PRODUCT_NAME} — ${i.color.toUpperCase()} / ${i.size} × ${i.qty}`);
-  return [`ORDER ${ref}`, ...lines, `Total: ${money(total())} (ABA QR)`, ``,
+  return [`ORDER ${ref}`, ...lines, `Delivery: ${money(delivery())}`, `Total: ${money(total())} (ABA QR)`, ``,
     `Name: ${$("cname").value.trim()}`, `Phone: ${$("phone").value.trim()}`, `${$("platform").value}: ${$("handle").value.trim()}`,
     `Address: ${$("addr").value.trim()}`,
     `Map: ${mapInfo().link} (${mapInfo().note})`,
@@ -366,7 +370,7 @@ $("form").addEventListener("submit", async e => {
   const text = orderText(ref);
   const btn = $("place"); btn.disabled = true; btn.textContent = "SENDING…";
   const data = { ref, name:$("cname").value.trim(), phone:$("phone").value.trim(), social:$("platform").value + " " + $("handle").value.trim(),
-    address:$("addr").value.trim(), lat:geo && geo.lat, lng:geo && geo.lng, total:total(), at:new Date().toISOString(),
+    address:$("addr").value.trim(), lat:geo && geo.lat, lng:geo && geo.lng, delivery:delivery(), total:total(), at:new Date().toISOString(),
     items:items.map(i => ({ color:i.color, size:i.size, qty:i.qty })) };
   const receiptUrl = makeReceiptUrl(data);
   let sent = false;
