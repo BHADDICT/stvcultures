@@ -1299,16 +1299,18 @@ $("pwForm").addEventListener("submit", (e) => {
   }
   setBuild();
   $("fH").addEventListener("input",()=>{const v=+$("fH").value; if(v>=120&&v<=220) setMan(v);});
-  $("fW").addEventListener("input",setBuild);
+  $("fW").addEventListener("input",()=>{setBuild();$("fRes").classList.remove("show");$("fErr").textContent="";run++;$("fLoad").classList.remove("show");$("fStage").classList.remove("scanning");$("fGo").disabled=false;$("fGo").textContent="SUGGEST MY SIZE";});
 
-  let pick=null;
+  let pick=null, run=0;
   $("fForm").addEventListener("submit",e=>{
     e.preventDefault();
     const h=+$("fH").value, w=+$("fW").value, err=$("fErr");
-    $("fRes").classList.remove("show"); $("fLoad").classList.remove("show");
+    const myRun=++run;
+    $("fRes").classList.remove("show"); $("fLoad").classList.remove("show"); $("fLoadBar").style.width="0";
+    $("fStage").classList.remove("scanning"); $("fGo").disabled=false; $("fGo").textContent="SUGGEST MY SIZE"; pick=null;
     if(!(h>=120&&h<=220)){err.textContent="ENTER A HEIGHT BETWEEN 120 AND 220 CM";return}
-    if(w>90){err.textContent="GO TO GYM 💪";return}
-    if(w>0&&w<40){err.textContent="EAT MORE 🍚";return}
+    if(w>90){err.textContent="GO TO GYM";return}
+    if(w>0&&w<40){err.textContent="EAT MORE";return}
     if(!(w>=40&&w<=90)){err.textContent="ENTER YOUR WEIGHT IN KG";return}
     err.textContent=""; setMan(h); setBuild();
     const st=$("fStage"), go=$("fGo"); st.classList.add("scanning"); go.disabled=true; go.textContent="MEASURING…";
@@ -1317,8 +1319,10 @@ $("pwForm").addEventListener("submit", (e) => {
     L.classList.add("show");
     L.scrollIntoView({behavior:"smooth",block:"nearest"});
     (function tick(now){
+      if(myRun!==run) return;
       const p=Math.min(1,(now-t0)/DUR);
       bar.style.width=(p*100)+"%"; pct.textContent=Math.round(p*100)+"%"; lt.textContent=STEPS[Math.min(2,Math.floor(p*3))];
+      if(myRun!==run) return;
       if(p<1){ requestAnimationFrame(tick); return; }
       L.classList.remove("show"); bar.style.width="0";
       st.classList.remove("scanning"); go.disabled=false; go.textContent="SUGGEST MY SIZE";
