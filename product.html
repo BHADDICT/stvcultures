@@ -9,13 +9,13 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./imgg/favicon-192.png" />
 <link rel="apple-touch-icon" href="./imgg/apple-touch-icon.png" />
 <meta name="theme-color" content="#1c1c1c" />
-<meta name="description" content="Shop STEAVCULT ONLYSTEAV POLO-001 — a limited Cambodian streetwear polo by Gmengz in black and white, sizes S to XL, $35. Limited stock." />
+<meta name="description" content="Founded by YOUNGSTEAV in Phnom Penh, STEAVCULT (SCWW) is an independent streetwear label known for heavyweight fabrics, custom cut-and-sew fits, and raw 2000s street culture." />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="https://bhaddict.github.io/stvcultures/product.html" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="STEAVCULT" />
 <meta property="og:title" content="STEAVCULT® — ONLYSTEAV POLO-001" />
-<meta property="og:description" content="Limited Cambodian streetwear polo by Gmengz. Black and white, S to XL, $35." />
+<meta property="og:description" content="Limited Cambodian streetwear polo by YOUNGSTEAV. Black and white, S to XL, $35." />
 <meta property="og:url" content="https://bhaddict.github.io/stvcultures/product.html" />
 <meta property="og:image" content="https://bhaddict.github.io/stvcultures/imgg/early-access-poster.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -1307,7 +1307,9 @@ $("pwForm").addEventListener("submit", (e) => {
     const h=+$("fH").value, w=+$("fW").value, err=$("fErr");
     $("fRes").classList.remove("show"); $("fLoad").classList.remove("show");
     if(!(h>=120&&h<=220)){err.textContent="ENTER A HEIGHT BETWEEN 120 AND 220 CM";return}
-    if(!(w>=30&&w<=150)){err.textContent="ENTER A WEIGHT BETWEEN 30 AND 150 KG";return}
+    if(w>90){err.textContent="GO TO GYM 💪";return}
+    if(w>0&&w<40){err.textContent="EAT MORE 🍚";return}
+    if(!(w>=40&&w<=90)){err.textContent="ENTER YOUR WEIGHT IN KG";return}
     err.textContent=""; setMan(h); setBuild();
     const st=$("fStage"), go=$("fGo"); st.classList.add("scanning"); go.disabled=true; go.textContent="MEASURING…";
     const L=$("fLoad"), bar=$("fLoadBar"), pct=$("fLoadPct"), lt=$("fLoadTxt");
@@ -1341,5 +1343,6 @@ $("pwForm").addEventListener("submit", (e) => {
   });
 })();
 </script>
+<script src="music.js"></script>
 </body>
 </html>
