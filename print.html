@@ -4,10 +4,13 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Orders &amp; Print — STEAVCULT®</title>
+<meta name="description" content="STEAVCULT order list and receipt printing for the shop owner." />
 <meta name="robots" content="noindex, nofollow" />
 <link rel="icon" href="./favicon.ico" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./imgg/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="./imgg/favicon-192.png" />
 <link rel="apple-touch-icon" href="./imgg/apple-touch-icon.png" />
+<meta name="theme-color" content="#161616" />
 <style>
 :root{--yellow:#f5e600;--bg:#161616;--card:#1d1d1d;--line:rgba(255,255,255,.12);--mut:#8d8d8d;--w:302px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -179,6 +182,20 @@ function printOrders(list){
 }
 window.addEventListener("afterprint", () => { $("printArea").innerHTML = ""; });
 draw();
+
+/* opened from the order email: ?d=...&print=1 -> add the order, then print it */
+(function(){
+  const q = new URLSearchParams(location.search), raw = q.get("d");
+  if (!raw) return;
+  const d = parseOne("?d=" + encodeURIComponent(raw));
+  history.replaceState(null, "", location.pathname);
+  if (!d){ say("THAT LINK ISN'T A VALID ORDER", true); return; }
+  const have = orders.find(o => o.ref === d.ref && o.at === d.at);
+  if (!have){ orders.push(d); save(); }
+  sel.add(keyOf(d)); draw();
+  say(have ? d.ref + " ALREADY IN LIST" : d.ref + " ADDED");
+  if (q.get("print") === "1") printOrders([d]);
+})();
 </script>
 </body>
 </html>
