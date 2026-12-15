@@ -3,8 +3,15 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Checkout — STEAVCULT®</title>
+<title>Checkout — STEAVCULT® ONLYSTEAV POLO-001</title>
+<link rel="icon" href="./favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="./imgg/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="./imgg/favicon-192.png" />
+<link rel="apple-touch-icon" href="./imgg/apple-touch-icon.png" />
 <meta name="theme-color" content="#111111" />
+<meta name="description" content="Secure checkout for STEAVCULT ONLYSTEAV POLO-001, a limited Cambodian streetwear polo by Gmengz. Pay with ABA QR, $35 plus $2 delivery." />
+<meta name="robots" content="noindex, follow" />
+<link rel="canonical" href="https://bhaddict.github.io/stvcultures/checkout.html" />
 <style>
 :root{
   --yellow:#f5e600; --bg:#161616; --card:#1d1d1d; --line:rgba(255,255,255,.12); --mut:#8d8d8d;
@@ -332,9 +339,9 @@ async function drawReceipt(d){
   return out.toDataURL("image/png");
 }
 
-function makeReceiptUrl(d){
+function makeReceiptUrl(d, page){
   const base = SITE_URL ? SITE_URL.replace(/\/?$/, "/") : new URL("./", location.href).href;
-  return base + "receipt.html?d=" + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(d)))));
+  return base + (page || "receipt.html") + "?d=" + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(d)))));
 }
 
 function mapInfo(){
@@ -372,7 +379,8 @@ $("form").addEventListener("submit", async e => {
   const data = { ref, name:$("cname").value.trim(), phone:$("phone").value.trim(), social:$("platform").value + " " + $("handle").value.trim(),
     address:$("addr").value.trim(), lat:geo && geo.lat, lng:geo && geo.lng, delivery:delivery(), total:total(), at:new Date().toISOString(),
     items:items.map(i => ({ color:i.color, size:i.size, qty:i.qty })) };
-  const receiptUrl = makeReceiptUrl(data);
+  const receiptUrl = makeReceiptUrl(data);                       // customer: receipt.html
+  const printUrl = makeReceiptUrl(data, "print.html") + "&print=1";   // your email: opens print.html, adds the order and prints it
   let sent = false;
   if (ORDER_ENDPOINT){
     try {
@@ -388,7 +396,7 @@ $("form").addEventListener("submit", async e => {
           template_params:{ order_ref:ref, customer_name:data.name, phone:data.phone, social:data.social, address:data.address,
             map_link:mapInfo().link, map_note:mapInfo().note,
             items:items.map(i => `${PRODUCT_NAME} — ${i.color.toUpperCase()} / ${i.size} x ${i.qty}`).join("\n"),
-            total:money(total()), order_text:text, receipt_link:receiptUrl } }) });
+            total:money(total()), order_text:text, receipt_link:printUrl, customer_receipt_link:receiptUrl } }) });
       sent = sent || r.ok;
     } catch(err) {}
   }
