@@ -3,7 +3,22 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>STEAVCULT® — Drop 01</title>
+<title>STEAVCULT® — ONLYSTEAV POLO-001 | Shop Drop 01</title>
+<link rel="icon" href="./favicon.ico" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="./imgg/favicon-32.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="./imgg/favicon-192.png" />
+<link rel="apple-touch-icon" href="./imgg/apple-touch-icon.png" />
+<meta name="theme-color" content="#1c1c1c" />
+<meta name="description" content="Shop STEAVCULT ONLYSTEAV POLO-001 — a limited Cambodian streetwear polo by Gmengz in black and white, sizes S to XL, $35. Limited stock." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://bhaddict.github.io/stvcultures/product.html" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="STEAVCULT" />
+<meta property="og:title" content="STEAVCULT® — ONLYSTEAV POLO-001" />
+<meta property="og:description" content="Limited Cambodian streetwear polo by Gmengz. Black and white, S to XL, $35." />
+<meta property="og:url" content="https://bhaddict.github.io/stvcultures/product.html" />
+<meta property="og:image" content="https://bhaddict.github.io/stvcultures/imgg/early-access-poster.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Jersey+10&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
@@ -857,7 +872,8 @@ body.loaded .price-sticker{animation-play-state:running}
 const DROP_DATE = "2026-12-16T00:00:00+07:00"; // drop time
 const PASSWORD  = "stv";                      // early-access code
 const SHOP_URL  = "#shop";                      // where to go after unlock
-const AUTO_SPIN_MS = 5000;                      // auto-turn every X ms when idle (0 = off)
+const AUTO_TURN_SECONDS = 24;                   // seconds for one full 360° turn when idle (0 = off)
+const AUTO_RESUME_MS = 1200;                    // wait this long after you let go before it turns again
 
 const PRODUCT = { name:"ONLYSTEAV POLO-001", price:"$35" };
 const DM_URL = "https://www.instagram.com/steavcult.wrld/";  // where "DM TO COP" goes (Instagram / Telegram link)
@@ -1002,9 +1018,9 @@ function loop(now){
     if (t >= 1) tween = null;
   }
   const idle = !dragging && !tween && !coasting && !reduce;
-  swayAmp += ((idle ? 1 : 0) - swayAmp) * 0.03;
-  const sway = Math.sin(now / 1300) * SEG * 0.09 * swayAmp;   // gentle "showcase" sway
-  render(angle + sway);
+  /* slow continuous turntable: one full 360° every AUTO_TURN_SECONDS, even when nobody touches it */
+  if (idle && AUTO_TURN_SECONDS && Date.now() - lastInteract > AUTO_RESUME_MS) angle += 360 / (AUTO_TURN_SECONDS * 1000) * dt;
+  render(angle);
   requestAnimationFrame(loop);
 }
 const snap = () => animateTo(Math.round(angle / SEG) * SEG);
@@ -1082,12 +1098,6 @@ stage.addEventListener("wheel", (e) => {
   clearTimeout(stage._w); stage._w = setTimeout(snap, 140);
 }, { passive:false });
 
-/* auto turn when nobody is touching it */
-if (AUTO_SPIN_MS && !matchMedia("(prefers-reduced-motion: reduce)").matches){
-  setInterval(() => {
-    if (!dragging && !coasting && Date.now() - lastInteract > AUTO_SPIN_MS) { animateTo((Math.round(angle / SEG) + 1) * SEG); lastInteract = Date.now() - AUTO_SPIN_MS + 4000; }
-  }, 500);
-}
 window._spinReady = true;
 requestAnimationFrame(loop);
 
