@@ -1349,9 +1349,9 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")seOv.classList.add("
     $("fRes").classList.remove("show"); $("fLoad").classList.remove("show"); $("fLoadBar").style.width="0";
     $("fStage").classList.remove("scanning"); $("fGo").disabled=false; $("fGo").textContent="SUGGEST MY SIZE"; pick=null;
     if(!(h>=120&&h<=220)){err.textContent="ENTER A HEIGHT BETWEEN 120 AND 220 CM";return}
-    if(w>90){err.textContent="";sizeError("GO TO GYM BRO","No size for over 90 kg. Come back after the gym.");return}
+    if(w>=100){err.textContent="";sizeError("FATASS GO TO GYM","No size for 100 kg and up. Come back after the gym.");return}
     if(w>0&&w<40){err.textContent="";sizeError("EAT MORE BRO","No size for under 40 kg. Eat up and come back.");return}
-    if(!(w>=40&&w<=90)){err.textContent="ENTER YOUR WEIGHT IN KG";return}
+    if(!(w>=40&&w<100)){err.textContent="ENTER YOUR WEIGHT IN KG";return}
     err.textContent=""; setMan(h); setBuild();
     const st=$("fStage"), go=$("fGo"); st.classList.add("scanning"); go.disabled=true; go.textContent="MEASURING…";
     const L=$("fLoad"), bar=$("fLoadBar"), pct=$("fLoadPct"), lt=$("fLoadTxt");
