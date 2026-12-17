@@ -335,7 +335,7 @@ async function drawReceipt(d){
   row("SUBTOTAL", money(d.total - d.delivery), `12px ${F}`); row("DELIVERY", money(d.delivery), `12px ${F}`);
   y += 6; row("TOTAL", money(d.total), `bold 19px ${F}`);
   row("PAYMENT", "ABA QR", `12px ${F}`);
-  y += 6; x.lineWidth = 2.5; x.strokeStyle = "#000"; x.strokeRect(W / 2 - 46, y, 92, 30); y += 21; txt("PAID", W / 2, `bold 16px ${F}`, "center"); y += 23;
+  y += 6; x.lineWidth = 2.5; x.strokeStyle = "#000"; x.strokeRect(W / 2 - 46, y, 92, 30); y += 21; txt("PENDING", W / 2, `bold 16px ${F}`, "center"); y += 23;
   rule();
   txt("THANK YOU FOR COPPING", W / 2, `12px ${F}`, "center"); y += 18; txt("@steavcult", W / 2, `12px ${F}`, "center"); y += 22;
   const out = document.createElement("canvas"); out.width = W * S; out.height = Math.ceil(y * S); out.getContext("2d").drawImage(cv, 0, 0);
@@ -401,7 +401,8 @@ $("form").addEventListener("submit", async e => {
             items:items.map(i => `${PRODUCT_NAME} — ${i.color.toUpperCase()} / ${i.size} x ${i.qty}`).join("\n"),
             total:money(total()), order_text:text, receipt_link:printUrl, customer_receipt_link:receiptUrl } }) });
       sent = sent || r.ok;
-    } catch(err) {}
+      if (!r.ok) alert("EmailJS " + r.status + ": " + await r.text());   // TEMP: remove after testing
+    } catch(err) { alert("EmailJS blocked: " + err.message); }          // TEMP: remove after testing
   }
   try { await navigator.clipboard.writeText(text); } catch(err) {}
   try { const all = JSON.parse(localStorage.getItem("steav_orders") || "[]"); all.push({ ref, text, at:new Date().toISOString() }); localStorage.setItem("steav_orders", JSON.stringify(all)); } catch(err) {}
