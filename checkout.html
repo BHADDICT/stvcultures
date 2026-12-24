@@ -6,13 +6,13 @@
 
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Checkout — STEAVCULT® ONLYSTEAV POLO-001</title>
+<title>Checkout — STEAVCULT®</title>
 <link rel="icon" href="./favicon.icon" sizes="any" />
 <link rel="icon" type="image/png" sizes="32x32" href="./imgg/favicon-32.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="./imgg/favicon-192.png" />
 <link rel="apple-touch-icon" href="./imgg/apple-touch-icon.png" />
-<meta name="theme-color" content="#111111" />
-<meta name="description" content="Secure checkout for STEAVCULT ONLYSTEAV POLO-001, a limited Cambodian streetwear polo by YOUNGSTEAV. Pay with ABA QR, $35 plus $2 delivery." />
+<meta name="theme-color" content="#6B0000" />
+<meta name="description" content="Secure checkout for STEAVCULT limited Cambodian streetwear polos by YOUNGSTEAV. Pay with ABA QR, plus $2 delivery." />
 <meta name="robots" content="noindex, follow" />
 <link rel="canonical" href="https://www.steavcult.com/checkout.html" />
 <style>
@@ -107,6 +107,26 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .rcimg{display:block;width:min(300px,86%);margin:22px auto 0;background:#fff;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .rchint{margin-top:12px!important;font-size:11px!important;letter-spacing:1px}
 .foot{margin-top:34px;text-align:center;font-size:10px;letter-spacing:1.5px;color:#555}
+
+/* ===== red theme (same as the shop) ===== */
+:root{--yellow:#ffffff;--red:#BA0000;--red-dark:#6B0000;--bg:#6B0000;--card:rgba(0,0,0,.22);--line:rgba(255,255,255,.2);--mut:#e3b9b9}
+html{background:#4a0000}
+body{background:linear-gradient(180deg,#6B0000,#4a0000)}
+.nav{background:rgba(107,0,0,.92);border-bottom-color:rgba(255,255,255,.12)}
+.sec h2 b,.place,.btn2,.done .tick{background:var(--red);color:#fff}
+.place,.btn2{border:1.5px solid #fff}
+.place{box-shadow:0 6px 0 #3d0000}
+.place:active{box-shadow:0 2px 0 #3d0000}
+.btn2.ghost{background:transparent;border-color:var(--line)}
+.in,.detect{background:rgba(0,0,0,.35)}
+.in::placeholder{color:#c99}
+select.in option{background:#6B0000}
+.detect{border-color:rgba(255,255,255,.5)}
+.loc-ok{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3)}
+.in.bad{border-color:#ffd400}
+.err{color:#ffd400}
+.hint,.hint b,.steps,.done p,.fine,.foot,.empty,.back,.chk,.qname,.save{color:#f1d6d6!important}
+.steps b,.done p b{color:#fff}
 </style>
 </head>
 <body>
@@ -119,7 +139,7 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 <main class="wrap">
   <div id="formView">
     <h1>CHECKOUT</h1>
-    <p class="sub">ONLYSTEAV POLO-001 · LIMITED STOCK</p>
+    <p class="sub">STEAVCULT · LIMITED STOCK</p>
 
     <!-- 1 ORDER -->
     <section class="sec">
@@ -224,8 +244,11 @@ const EMAILJS_SERVICE_ID  = "service_65b4lth";   // Email Services → your Gmai
 const EMAILJS_TEMPLATE_ID = "template_ta8cfan";   // Email Templates → your template → Template ID
 const SITE_URL            = "";   // your live site, e.g. "https://www.steavcult.com/" (blank = this page's folder). Used for the receipt link in the email.
 const QR_IMAGE       = "./imgg/aba-qr.png";                     // your ABA QR code
-const PRODUCT_NAME   = "ONLYSTEAV POLO-001";
-const UNIT_PRICE     = 35;
+const PRODUCTS = {   // prices here must match product.html
+  p001: { name:"ONLYSTEAV POLO-001",  price:35 },
+  p002: { name:"SC POLO 002",         price:40 },
+  ls:   { name:"SC LONG-SLEEVE POLO", price:45 },
+};
 const DELIVERY_FEE   = 2;                                       // flat fee per order
 const SHOTS = { black:"./imgg/blackfront.png", white:"./imgg/whitefront.png" };
 /* ============================ */
@@ -238,8 +261,11 @@ const SHOTS = { black:"./imgg/blackfront.png", white:"./imgg/whitefront.png" };
 
 const $ = id => document.getElementById(id);
 const money = n => "$" + (Math.round(n * 100) / 100);
+const prodOf = i => PRODUCTS[i.p] || PRODUCTS.p001;
+const colorOf = i => i.color.replace("-", " ").toUpperCase();
+const imgOf = i => (i.p === "p002" || i.p === "ls") ? `./imgg/flat-${i.p === "p002" ? "polo002" : "ls"}-${i.color.replace("-striped","")}-front.jpg` : (SHOTS[i.color] || SHOTS.black);
 let items = []; try { items = JSON.parse(localStorage.getItem("steav_cart") || "[]"); } catch(e) {}
-const subtotal = () => items.reduce((t, i) => t + i.qty * UNIT_PRICE, 0);
+const subtotal = () => items.reduce((t, i) => t + i.qty * prodOf(i).price, 0);
 const delivery = () => items.length ? DELIVERY_FEE : 0;   // no fee on an empty cart
 const total = () => subtotal() + delivery();
 
@@ -252,9 +278,9 @@ function drawItems(){
   } else {
     $("place").disabled = false;
     box.innerHTML = items.map((i, k) => `
-      <div class="item"><img src="${SHOTS[i.color] || SHOTS.black}" alt="">
-        <div class="i"><div class="n">${PRODUCT_NAME}</div><div class="m">${i.color.toUpperCase()} · SIZE ${i.size} · QTY ${i.qty}</div></div>
-        <div class="p">${money(i.qty * UNIT_PRICE)}</div></div>`).join("");
+      <div class="item"><img src="${imgOf(i)}" alt="">
+        <div class="i"><div class="n">${prodOf(i).name}</div><div class="m">${colorOf(i)} · SIZE ${i.size} · QTY ${i.qty}</div></div>
+        <div class="p">${money(i.qty * prodOf(i).price)}</div></div>`).join("");
   }
   $("shipTxt").textContent = money(delivery()); $("total").textContent = money(total()); $("payAmt").textContent = money(total());
 }
@@ -309,7 +335,7 @@ async function drawReceipt(d){
   const W = 380, P = 22, S = 2, F = '"Courier New",ui-monospace,monospace';
   const cv = document.createElement("canvas"), x = cv.getContext("2d");
   const wrap = (t, w, font) => { x.font = font; const out = []; String(t).split("\n").forEach(par => { let line = ""; par.split(" ").forEach(wd => { const tr = line ? line + " " + wd : wd; if (x.measureText(tr).width > w && line){ out.push(line); line = wd; } else line = tr; }); out.push(line); }); return out; };
-  const items = d.items.map(i => [PRODUCT_NAME, `${i.color.toUpperCase()} / ${i.size} x ${i.qty}`, money(i.qty * UNIT_PRICE)]);
+  const items = d.items.map(i => [prodOf(i).name, `${colorOf(i)} / ${i.size} x ${i.qty}`, money(i.qty * prodOf(i).price)]);
   const addr = wrap(d.address, W - 2 * P, `13px ${F}`), soc = wrap(d.social, W - 2 * P, `13px ${F}`), nm = wrap(d.name, W - 2 * P, `bold 16px ${F}`);
   const H = 680 + (addr.length + soc.length + nm.length) * 18 + items.length * 44 + (d.lat != null ? 18 : 0);
   cv.width = W * S; cv.height = H * S; x.scale(S, S);
@@ -354,7 +380,7 @@ function mapInfo(){
 }
 
 function orderText(ref){
-  const lines = items.map(i => `• ${PRODUCT_NAME} — ${i.color.toUpperCase()} / ${i.size} × ${i.qty}`);
+  const lines = items.map(i => `• ${prodOf(i).name} — ${colorOf(i)} / ${i.size} × ${i.qty}`);
   return [`ORDER ${ref}`, ...lines, `Delivery: ${money(delivery())}`, `Total: ${money(total())} (ABA QR)`, ``,
     `Name: ${$("cname").value.trim()}`, `Phone: ${$("phone").value.trim()}`, `${$("platform").value}: ${$("handle").value.trim()}`,
     `Address: ${$("addr").value.trim()}`,
@@ -381,7 +407,7 @@ $("form").addEventListener("submit", async e => {
   const btn = $("place"); btn.disabled = true; btn.textContent = "SENDING…";
   const data = { ref, name:$("cname").value.trim(), phone:$("phone").value.trim(), social:$("platform").value + " " + $("handle").value.trim(),
     address:$("addr").value.trim(), lat:geo && geo.lat, lng:geo && geo.lng, delivery:delivery(), total:total(), at:new Date().toISOString(),
-    items:items.map(i => ({ color:i.color, size:i.size, qty:i.qty })) };
+    items:items.map(i => ({ color:i.color, size:i.size, qty:i.qty, p:i.p || "p001", name:prodOf(i).name, price:prodOf(i).price })) };
   const receiptUrl = makeReceiptUrl(data);                       // customer: receipt.html
   const printUrl = makeReceiptUrl(data, "print.html") + "&print=1";   // your email: opens print.html, adds the order and prints it
   let sent = false;
@@ -398,7 +424,7 @@ $("form").addEventListener("submit", async e => {
         body: JSON.stringify({ service_id:EMAILJS_SERVICE_ID, template_id:EMAILJS_TEMPLATE_ID, user_id:EMAILJS_PUBLIC_KEY,
           template_params:{ order_ref:ref, customer_name:data.name, phone:data.phone, social:data.social, address:data.address,
             map_link:mapInfo().link, map_note:mapInfo().note,
-            items:items.map(i => `${PRODUCT_NAME} — ${i.color.toUpperCase()} / ${i.size} x ${i.qty}`).join("\n"),
+            items:items.map(i => `${prodOf(i).name} — ${colorOf(i)} / ${i.size} x ${i.qty}`).join("\n"),
             total:money(total()), order_text:text, receipt_link:printUrl, customer_receipt_link:receiptUrl } }) });
       sent = sent || r.ok;
       if (!r.ok) alert("EmailJS " + r.status + ": " + await r.text());   // TEMP: remove after testing
