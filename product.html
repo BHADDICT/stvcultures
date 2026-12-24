@@ -1375,13 +1375,14 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")seOv.classList.add("
       L.classList.remove("show"); bar.style.width="0";
       st.classList.remove("scanning"); go.disabled=false; go.textContent="SUGGEST MY SIZE";
       const hi=idx(h,HMAX), wi=idx(w,WMAX);
-      let i=Math.ceil((hi+wi)/2);
+      /* weight decides the chest fit; a tall build can add one size for length, never remove one */
+      const i=Math.max(wi, Math.min(hi, wi+1));
       let s=SIZES[Math.min(4,i)];
       if(!STOCK.includes(s)) s="S";
       pick=s;
       $("fSize").textContent=s;
       $("fT1").textContent="WE SUGGEST SIZE "+s;
-      const loose = s!=="XL" ? " Want it looser? Go up to <b>"+SIZES[SIZES.indexOf(s)+1]+"</b>." : "";
+      const loose = s!=="XL" ? " Want it looser? Go up to <b>"+SIZES[SIZES.indexOf(s)+1]+"</b>." : (w>=85 ? " XL may fit snug, so check the chart first." : "");
       $("fT2").innerHTML="For <b>"+Math.round(h)+" cm · "+Math.round(w)+" kg</b>. Chest width <b>"+CHEST[s]+" cm</b>, body length <b>"+LEN[s]+" cm</b>."+loose;
       $("fUse").textContent="SELECT SIZE "+s;
       $("fRes").classList.add("show");
