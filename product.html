@@ -613,13 +613,8 @@ body.loaded .price-sticker{animation-play-state:running}
 .p-row{flex-wrap:wrap;gap:10px}
 .swatches{flex-wrap:wrap}
 .nophoto{display:grid;place-items:center;height:100%;width:calc(var(--fig-h) * .5);text-align:center;font-size:22px;letter-spacing:3px;line-height:1.8;color:#fff}
-.flats{display:flex;gap:10px;margin-top:12px}
-.flats:empty{display:none}
-.flats button{flex:1;min-width:0;padding:0 0 6px;background:#fff;border:0;border-radius:10px;overflow:hidden;cursor:zoom-in;font-family:var(--font);font-size:11px;letter-spacing:2px;color:#111}
-.flats img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain}
-.zoom{position:fixed;inset:0;z-index:9999;display:none;place-items:center;padding:16px;background:rgba(0,0,0,.85);cursor:zoom-out}
-.zoom.open{display:grid}
-.zoom img{max-width:100%;max-height:92vh;border-radius:12px;background:#fff}
+.side-pick.many{display:flex}
+.side-pick.many button{flex:1;min-width:0}
 </style>
 </head>
 <body class="locked">
@@ -958,40 +953,20 @@ const FIGURES = [
 const START_COLOR = "black";
 
 /* ---------- ALL PRODUCTS ----------
-   price:null = not sold through the cart yet; the button says "DM TO ORDER".
+   Prices here must match PRODUCTS in checkout.html.
    To add a photo, put it in imgg and add it to that product's figs list. */
 const figs = (color, n) => Array.from({length:n}, (_, i) => ({ src:`./imgg/polo002-${color}${i+1}.png`, color }));
 const CATALOG = {
   p001: { tab:"POLO-001", name:PRODUCT.name, price:PRODUCT.price, figs:FIGURES,
           colors:[["black","BLACK","#111"],["white","WHITE","#f2f2f2"]] },
-  p002: { tab:"POLO 002", name:"SC POLO 002", price:null,
+  p002: { tab:"POLO 002", name:"SC POLO 002", price:"$40",
           figs:[...figs("green",4), ...figs("red",3), ...figs("black",7)],
           colors:[["green","GREEN","#0b5d3b"],["red","RED","#BA0000"],["black","BLACK","#111"]] },
-  ls:   { tab:"LONG-SLEEVE", name:"SC LONG-SLEEVE POLO", price:null, figs:["green","red"].flatMap(c => [1,2,3].map(i => ({ src:`./imgg/ls-${c}${i}.png`, color:`${c}-striped` }))),
+  ls:   { tab:"LONG-SLEEVE", name:"SC LONG-SLEEVE POLO", price:"$45", figs:["green","red"].flatMap(c => [1,2,3].map(i => ({ src:`./imgg/ls-${c}${i}.png`, color:`${c}-striped` }))),
           colors:[["green-striped","GREEN STRIPED","repeating-linear-gradient(0deg,#0b5d3b 0 4px,#fff 4px 8px)"],
                   ["red-striped","RED STRIPED","repeating-linear-gradient(0deg,#BA0000 0 4px,#fff 4px 8px)"]] },
 };
 let prod = "p001";
-/* shirt-only front / back pictures shown under the colour buttons */
-function showFlats(color){
-  let box = $("flats");
-  if (!box){
-    box = document.createElement("div"); box.id = "flats"; box.className = "flats";
-    document.querySelector(".p-row").after(box);
-    const zoom = document.createElement("div"); zoom.className = "zoom"; zoom.innerHTML = "<img alt=''>";
-    document.body.appendChild(zoom);
-    const close = () => zoom.classList.remove("open");
-    zoom.addEventListener("click", close);
-    document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
-    box.addEventListener("click", e => {
-      const b = e.target.closest("button"); if (!b) return;
-      const im = zoom.firstChild; im.src = b.firstChild.src; im.alt = b.firstChild.alt; zoom.classList.add("open");
-    });
-  }
-  const key = prod === "p002" ? "polo002-" + color : prod === "ls" ? "ls-" + color.replace("-striped","") : "";
-  box.innerHTML = key ? ["front","back"].map(v =>
-    `<button type="button"><img src="./imgg/flat-${key}-${v}.jpg" alt="${CATALOG[prod].name} ${color} ${v}"><span>${v.toUpperCase()}</span></button>`).join("") : "";
-}
 /* ========================================= */
 
 const $ = (id) => document.getElementById(id);
@@ -1047,7 +1022,6 @@ function setColor(color){
     b.classList.toggle("active", on); b.setAttribute("aria-pressed", on);
   });
   $("pColor").textContent = P.colors.find(c => c[0] === color)[1];
-  showFlats(color);
 }
 function setProduct(id){
   prod = id; const P = CATALOG[id];
@@ -1055,8 +1029,8 @@ function setProduct(id){
   $("pName").textContent = P.name;
   document.querySelector(".swatches").innerHTML = P.colors.map(c =>
     `<button class="swatch" data-color="${c[0]}" aria-pressed="false"><i style="background:${c[2]}"></i>${c[1]}</button>`).join("");
-  $("copBtn").innerHTML = P.price ? `COP NOW <span class="tag" id="copPrice">${P.price}</span>` : "DM TO ORDER";
-  document.querySelector(".price-sticker").style.display = P.price ? "" : "none";
+  $("copBtn").innerHTML = `COP NOW <span class="tag" id="copPrice">${P.price}</span>`;
+  $("pPrice").textContent = $("stkPrice").textContent = P.price;
   setColor(P.colors[0][0]);
 }
 $("ptabs").addEventListener("click", e => { const b = e.target.closest(".ptab"); if (b) { lastInteract = Date.now(); setProduct(b.dataset.p); } });
@@ -1277,8 +1251,22 @@ $("pwForm").addEventListener("submit", (e) => {
 
   /* image swap with crossfade */
   let showA = true;
+  const HEAD = $("buyTitle").innerHTML, COPY = document.querySelector(".buy-copy").innerHTML;
+  const unit = () => parseFloat(CATALOG[prod].price.replace(/[^\d.]/g,"")) || 0;
+  const label = c => CATALOG[prod].colors.find(x => x[0] === c)[1];
+  const shotSrc = () => prod === "p001" ? SHOTS[pick.color][pick.view]
+    : `./imgg/flat-${prod === "p002" ? "polo002" : "ls"}-${pick.color.replace("-striped","")}-${pick.view}.jpg`;
+  /* title, text and colour buttons for the product being viewed */
+  function fillSheet(){
+    const P = CATALOG[prod], own = prod === "p001";
+    $("buyTitle").innerHTML = own ? HEAD : `<em>${prod === "p002" ? "Green, red or black" : "Green or red"}</em>—pick your side`;
+    document.querySelector(".buy-copy").innerHTML = own ? COPY : `<b>${P.name}</b> is officially dropped.<br>Limited stock. DM to cop before your size sells out.`;
+    $("sidePick").innerHTML = P.colors.map(c => `<button data-color="${c[0]}"><i style="background:${c[2]}"></i>${c[1]}</button>`).join("");
+    $("sidePick").classList.toggle("many", !own);
+    $("buyPrice").textContent = P.price;
+  }
   function setShot(){
-    const src = SHOTS[pick.color][pick.view];
+    const src = shotSrc();
     const on = showA ? $("shotB") : $("shotA"), off = showA ? $("shotA") : $("shotB");
     if (off.getAttribute("src") === src && !off.classList.contains("off")) return;
     on.src = src; on.classList.remove("off"); off.classList.add("off"); showA = !showA;
@@ -1288,15 +1276,16 @@ $("pwForm").addEventListener("submit", (e) => {
     document.querySelectorAll("#sidePick button").forEach(b => b.classList.toggle("on", b.dataset.color === pick.color));
     document.querySelectorAll("#sizes button").forEach(b => b.classList.toggle("on", b.dataset.size === pick.size));
     document.querySelectorAll("#shotTabs button").forEach(b => b.classList.toggle("on", b.dataset.view === pick.view));
-    $("sideName").textContent = pick.color.toUpperCase();
+    $("sideName").textContent = label(pick.color);
     $("sizeName").textContent = pick.size || "—";
     $("qNum").textContent = pick.qty;
-    $("addBtn").textContent = "ADD TO CART · " + money(priceNum * pick.qty);
+    $("addBtn").textContent = "ADD TO CART · " + money(unit() * pick.qty);
     setShot();
   }
 
   function openSheet(){
-    if (!CATALOG[prod].price){ window.open(DM_URL, "_blank", "noopener"); return; }
+    fillSheet();
+    pick.qty = 1;
     const cur = document.querySelector(".swatch.active");
     pick.color = cur ? cur.dataset.color : "black"; pick.view = "front";
     render(); sheetBg.classList.remove("hidden"); sheet.classList.remove("hidden");
@@ -1330,22 +1319,26 @@ $("pwForm").addEventListener("submit", (e) => {
       const z = $("sizes"); z.classList.remove("need"); void z.offsetWidth; z.classList.add("need");
       $("sizeName").textContent = "PICK A SIZE"; return;
     }
-    const hit = items.find(i => i.color === pick.color && i.size === pick.size);
+    const hit = items.find(i => (i.p || "p001") === prod && i.color === pick.color && i.size === pick.size);
     if (hit) hit.qty = Math.min(9, hit.qty + pick.qty);
-    else items.push({ color:pick.color, size:pick.size, qty:pick.qty });
+    else items.push({ p:prod, color:pick.color, size:pick.size, qty:pick.qty });
     save(); drawCart(); if (navigator.vibrate) navigator.vibrate(12);
-    toast("ADDED — " + pick.color.toUpperCase() + " / " + pick.size);
+    toast("ADDED — " + label(pick.color) + " / " + pick.size);
     pick.qty = 1; setTimeout(openCart, 250);
   });
 
+  const prodOf = i => CATALOG[i.p] || CATALOG.p001;
+  const priceOf = i => parseFloat(prodOf(i).price.replace(/[^\d.]/g,"")) || 0;
+  const colorOf = i => i.color.replace("-"," ").toUpperCase();
+  const imgOf = i => (i.p === "p002" || i.p === "ls") ? `./imgg/flat-${i.p === "p002" ? "polo002" : "ls"}-${i.color.replace("-striped","")}-front.jpg` : SHOTS[i.color].front;
   function orderText(){
-    const lines = items.map(i => `• ${PRODUCT.name} — ${i.color.toUpperCase()} / ${i.size} × ${i.qty}`);
-    const total = items.reduce((t,i) => t + i.qty*priceNum, 0);
+    const lines = items.map(i => `• ${prodOf(i).name} — ${colorOf(i)} / ${i.size} × ${i.qty}`);
+    const total = items.reduce((t,i) => t + i.qty*priceOf(i), 0);
     return `Hi STEAVCULT, I want to cop:\n${lines.join("\n")}\nTotal: ${money(total)}`;
   }
   function drawCart(){
     const count = items.reduce((t,i) => t + i.qty, 0);
-    const total = items.reduce((t,i) => t + i.qty*priceNum, 0);
+    const total = items.reduce((t,i) => t + i.qty*priceOf(i), 0);
     $("cartCount").textContent = `(${count})`; $("fabCount").textContent = count;
     $("cartTotal").textContent = money(total);
     const fab = $("cartFab"); fab.classList.toggle("hidden", count === 0);
@@ -1355,13 +1348,13 @@ $("pwForm").addEventListener("submit", (e) => {
     if (!count){ list.innerHTML = '<p class="cart-empty">YOUR CART IS EMPTY</p>'; return; }
     list.innerHTML = items.map((i,k) => `
       <div class="ci">
-        <img src="${SHOTS[i.color].front}" alt="">
+        <img src="${imgOf(i)}" alt="">
         <div class="info">
-          <div class="n">${PRODUCT.name}</div>
-          <div class="m">${i.color.toUpperCase()} · SIZE ${i.size}</div>
+          <div class="n">${prodOf(i).name}</div>
+          <div class="m">${colorOf(i)} · SIZE ${i.size}</div>
           <div class="ctl"><button data-k="${k}" data-d="-1">−</button><span>${i.qty}</span><button data-k="${k}" data-d="1">+</button><button class="rm" data-k="${k}" data-rm>REMOVE</button></div>
         </div>
-        <div class="pr">${money(i.qty*priceNum)}</div>
+        <div class="pr">${money(i.qty*priceOf(i))}</div>
       </div>`).join("");
   }
   $("cartList").addEventListener("click", e => {
