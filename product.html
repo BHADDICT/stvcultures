@@ -607,6 +607,19 @@ body.loaded .price-sticker{animation-play-state:running}
 .cop-btn .tag,.cart-fab b{background:#fff;color:var(--red)}
 .price-sticker polygon:first-of-type,.buy-sticker polygon{stroke:#fff;stroke-width:2.5}
 .tt-mark{background:var(--red);box-shadow:0 0 6px rgba(186,0,0,.9)}
+.ptabs{display:flex;gap:8px;margin-bottom:16px}
+.ptab{flex:1;padding:9px 4px;font-family:var(--font);font-size:12px;letter-spacing:1px;color:#fff;background:transparent;border:1.5px solid rgba(255,255,255,.3);border-radius:8px}
+.ptab.on{background:var(--red);border-color:#fff}
+.p-row{flex-wrap:wrap;gap:10px}
+.swatches{flex-wrap:wrap}
+.nophoto{display:grid;place-items:center;height:100%;width:calc(var(--fig-h) * .5);text-align:center;font-size:22px;letter-spacing:3px;line-height:1.8;color:#fff}
+.flats{display:flex;gap:10px;margin-top:12px}
+.flats:empty{display:none}
+.flats button{flex:1;min-width:0;padding:0 0 6px;background:#fff;border:0;border-radius:10px;overflow:hidden;cursor:zoom-in;font-family:var(--font);font-size:11px;letter-spacing:2px;color:#111}
+.flats img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain}
+.zoom{position:fixed;inset:0;z-index:9999;display:none;place-items:center;padding:16px;background:rgba(0,0,0,.85);cursor:zoom-out}
+.zoom.open{display:grid}
+.zoom img{max-width:100%;max-height:92vh;border-radius:12px;background:#fff}
 </style>
 </head>
 <body class="locked">
@@ -728,6 +741,11 @@ body.loaded .price-sticker{animation-play-state:running}
 
   <!-- COUNTDOWN PANEL -->
   <section class="panel grainy">
+    <div class="ptabs" id="ptabs">
+      <button class="ptab on" data-p="p001">POLO-001</button>
+      <button class="ptab" data-p="p002">POLO 002</button>
+      <button class="ptab" data-p="ls">LONG-SLEEVE</button>
+    </div>
     <div class="product">
       <div>
         <h1 class="p-name" id="pName">ONLYSTEAV POLO-001</h1>
@@ -938,6 +956,42 @@ const FIGURES = [
   { src:"./imgg/white3.png", color:"white" },
 ];
 const START_COLOR = "black";
+
+/* ---------- ALL PRODUCTS ----------
+   price:null = not sold through the cart yet; the button says "DM TO ORDER".
+   To add a photo, put it in imgg and add it to that product's figs list. */
+const figs = (color, n) => Array.from({length:n}, (_, i) => ({ src:`./imgg/polo002-${color}${i+1}.png`, color }));
+const CATALOG = {
+  p001: { tab:"POLO-001", name:PRODUCT.name, price:PRODUCT.price, figs:FIGURES,
+          colors:[["black","BLACK","#111"],["white","WHITE","#f2f2f2"]] },
+  p002: { tab:"POLO 002", name:"SC POLO 002", price:null,
+          figs:[...figs("green",4), ...figs("red",3), ...figs("black",7)],
+          colors:[["green","GREEN","#0b5d3b"],["red","RED","#BA0000"],["black","BLACK","#111"]] },
+  ls:   { tab:"LONG-SLEEVE", name:"SC LONG-SLEEVE POLO", price:null, figs:["green","red"].flatMap(c => [1,2,3].map(i => ({ src:`./imgg/ls-${c}${i}.png`, color:`${c}-striped` }))),
+          colors:[["green-striped","GREEN STRIPED","repeating-linear-gradient(0deg,#0b5d3b 0 4px,#fff 4px 8px)"],
+                  ["red-striped","RED STRIPED","repeating-linear-gradient(0deg,#BA0000 0 4px,#fff 4px 8px)"]] },
+};
+let prod = "p001";
+/* shirt-only front / back pictures shown under the colour buttons */
+function showFlats(color){
+  let box = $("flats");
+  if (!box){
+    box = document.createElement("div"); box.id = "flats"; box.className = "flats";
+    document.querySelector(".p-row").after(box);
+    const zoom = document.createElement("div"); zoom.className = "zoom"; zoom.innerHTML = "<img alt=''>";
+    document.body.appendChild(zoom);
+    const close = () => zoom.classList.remove("open");
+    zoom.addEventListener("click", close);
+    document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+    box.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      const im = zoom.firstChild; im.src = b.firstChild.src; im.alt = b.firstChild.alt; zoom.classList.add("open");
+    });
+  }
+  const key = prod === "p002" ? "polo002-" + color : prod === "ls" ? "ls-" + color.replace("-striped","") : "";
+  box.innerHTML = key ? ["front","back"].map(v =>
+    `<button type="button"><img src="./imgg/flat-${key}-${v}.jpg" alt="${CATALOG[prod].name} ${color} ${v}"><span>${v.toUpperCase()}</span></button>`).join("") : "";
+}
 /* ========================================= */
 
 const $ = (id) => document.getElementById(id);
@@ -981,9 +1035,9 @@ $("pPrice").textContent = PRODUCT.price;
 $("stkPrice").textContent = PRODUCT.price;
 
 function setColor(color){
-  ACTIVE = FIGURES.filter(f => f.color === color);
-  if (!ACTIVE.length) ACTIVE = FIGURES;
-  N = ACTIVE.length; SEG = 360 / N;
+  const P = CATALOG[prod];
+  ACTIVE = P.figs.filter(f => f.color === color);
+  N = ACTIVE.length || 1; SEG = 360 / N;
   angle = 0; current = -1;
   if (window._spinReady) { tween = null; coasting = false; }
   $("figTotal").textContent = pad(N);
@@ -992,9 +1046,22 @@ function setColor(color){
     const on = b.dataset.color === color;
     b.classList.toggle("active", on); b.setAttribute("aria-pressed", on);
   });
-  $("pColor").textContent = color.toUpperCase();
+  $("pColor").textContent = P.colors.find(c => c[0] === color)[1];
+  showFlats(color);
 }
-document.querySelectorAll(".swatch").forEach(b => b.addEventListener("click", () => { lastInteract = Date.now(); setColor(b.dataset.color); }));
+function setProduct(id){
+  prod = id; const P = CATALOG[id];
+  document.querySelectorAll(".ptab").forEach(b => { const on = b.dataset.p === id; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  $("pName").textContent = P.name;
+  document.querySelector(".swatches").innerHTML = P.colors.map(c =>
+    `<button class="swatch" data-color="${c[0]}" aria-pressed="false"><i style="background:${c[2]}"></i>${c[1]}</button>`).join("");
+  $("copBtn").innerHTML = P.price ? `COP NOW <span class="tag" id="copPrice">${P.price}</span>` : "DM TO ORDER";
+  document.querySelector(".price-sticker").style.display = P.price ? "" : "none";
+  setColor(P.colors[0][0]);
+}
+$("ptabs").addEventListener("click", e => { const b = e.target.closest(".ptab"); if (b) { lastInteract = Date.now(); setProduct(b.dataset.p); } });
+document.querySelector(".swatches").addEventListener("click", e => { const b = e.target.closest(".swatch"); if (b) { lastInteract = Date.now(); setColor(b.dataset.color); } });
+setProduct("p001");
 setColor(START_COLOR);
 
 const SLABS = 3;   // slight thickness when it turns
@@ -1004,11 +1071,15 @@ function showFigure(i){
   if (current !== -1 && (dragging || coasting) && navigator.vibrate) navigator.vibrate(6);  // roller "click"
   current = i;
   const f = ACTIVE[i];
+  if (!f){   // no photos yet
+    podInner.innerHTML = '<div class="nophoto">PHOTOS<br>COMING SOON</div>';
+    figImg = sheen = null; $("figNum").textContent = "01"; return;
+  }
   let slabs = "";
   for (let k = SLABS; k >= 1; k--) slabs += `<img class="layer slab" src="${f.src}" alt="" style="transform:translateZ(${-k * 1.3}px)" />`;
   podInner.innerHTML = `
     ${slabs}
-    <img class="figure" src="${f.src}" alt="${PRODUCT.name} — ${f.color}" />
+    <img class="figure" src="${f.src}" alt="${CATALOG[prod].name} — ${f.color}" />
     <div class="sheen" style="--src:url('${f.src}')"></div>`;
   figImg = podInner.querySelector(".figure");
   sheen = podInner.querySelector(".sheen");
@@ -1225,6 +1296,7 @@ $("pwForm").addEventListener("submit", (e) => {
   }
 
   function openSheet(){
+    if (!CATALOG[prod].price){ window.open(DM_URL, "_blank", "noopener"); return; }
     const cur = document.querySelector(".swatch.active");
     pick.color = cur ? cur.dataset.color : "black"; pick.view = "front";
     render(); sheetBg.classList.remove("hidden"); sheet.classList.remove("hidden");
